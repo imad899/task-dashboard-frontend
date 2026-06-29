@@ -3,23 +3,26 @@ import TaskForm from "./components/TaskForm";
 import TaskList from "./components/TaskList";
 import * as api from "./api/taskApi";
 
+const filterOptions = ["all", "high", "medium", "low"];
+
 function App() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("all");
 
   const loadTasks = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const data = await api.fetchTasks();
+      const data = await api.fetchTasks(priorityFilter);
       setTasks(data);
     } catch (err) {
       setError("Could not load tasks. Make sure the backend is running on port 5000.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [priorityFilter]);
 
   useEffect(() => {
     loadTasks();
@@ -27,7 +30,12 @@ function App() {
 
   const handleAdd = async (task) => {
     const newTask = await api.createTask(task);
-    setTasks((prev) => [...prev, newTask]);
+    if (priorityFilter === "all" || newTask.priority === priorityFilter) {
+      setTasks((prev) => [...prev, newTask]);
+    } else {
+      // New task doesn't match the active filter — refresh so nothing is hidden
+      loadTasks();
+    }
   };
 
   const handleUpdate = async (id, updates) => {
@@ -57,6 +65,23 @@ function App() {
         </header>
 
         <TaskForm onAdd={handleAdd} />
+
+        <div className="flex items-center gap-2 mb-6">
+          <span className="text-sm text-slate-500">Filter:</span>
+          {filterOptions.map((opt) => (
+            <button
+              key={opt}
+              onClick={() => setPriorityFilter(opt)}
+              className={`px-3 py-1 text-xs rounded-full border capitalize transition-colors ${
+                priorityFilter === opt
+                  ? "bg-indigo-600 text-white border-indigo-600"
+                  : "bg-white text-slate-600 border-slate-300 hover:border-slate-400"
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 flex justify-between items-center">

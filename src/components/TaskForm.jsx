@@ -1,8 +1,18 @@
 import { useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+
+const priorityOptions = [
+  { value: "high", label: "High", active: "bg-red-500 text-white border-red-500" },
+  { value: "medium", label: "Medium", active: "bg-amber-500 text-white border-amber-500" },
+  { value: "low", label: "Low", active: "bg-emerald-500 text-white border-emerald-500" },
+];
 
 const TaskForm = ({ onAdd }) => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [dueDate, setDueDate] = useState(null);
+  const [priority, setPriority] = useState("medium");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -15,9 +25,16 @@ const TaskForm = ({ onAdd }) => {
     setError("");
     setSubmitting(true);
     try {
-      await onAdd({ title: title.trim(), description: description.trim() });
+      await onAdd({
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+        dueDate: dueDate ? dueDate.toISOString() : null,
+      });
       setTitle("");
       setDescription("");
+      setDueDate(null);
+      setPriority("medium");
     } catch (err) {
       setError("Failed to add task. Is the backend running?");
     } finally {
@@ -43,10 +60,37 @@ const TaskForm = ({ onAdd }) => {
           onChange={(e) => setDescription(e.target.value)}
           className="flex-1 px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
         />
+        <DatePicker
+          selected={dueDate}
+          onChange={(date) => setDueDate(date)}
+          placeholderText="Due date (optional)"
+          dateFormat="MMM d, yyyy"
+          isClearable
+          minDate={new Date()}
+          className="px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent w-full sm:w-44"
+        />
+      </div>
+
+      <div className="flex items-center gap-2 mt-3">
+        <span className="text-sm text-slate-500 mr-1">Priority:</span>
+        {priorityOptions.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => setPriority(opt.value)}
+            className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+              priority === opt.value
+                ? opt.active
+                : "bg-white text-slate-600 border-slate-300 hover:border-slate-400"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="ml-auto px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {submitting ? "Adding..." : "Add Task"}
         </button>

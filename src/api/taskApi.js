@@ -7,8 +7,9 @@ const API = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
-export const fetchTasks = async () => {
-  const { data } = await API.get("/tasks");
+export const fetchTasks = async (priority) => {
+  const params = priority && priority !== "all" ? { priority } : {};
+  const { data } = await API.get("/tasks", { params });
   return data;
 };
 
