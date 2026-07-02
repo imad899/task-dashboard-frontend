@@ -1,6 +1,7 @@
 import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import { toast } from "react-toastify";
 
 const priorityOptions = [
   { value: "high", label: "High", active: "bg-red-500 text-white border-red-500" },
@@ -20,6 +21,7 @@ const TaskForm = ({ onAdd }) => {
     e.preventDefault();
     if (!title.trim()) {
       setError("Title is required");
+      toast.warning("Title is required");
       return;
     }
     setError("");
@@ -43,22 +45,22 @@ const TaskForm = ({ onAdd }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-8">
-      <h2 className="text-lg font-semibold mb-4 text-slate-700">Add a new task</h2>
+    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 mb-8">
+      <h2 className="text-lg font-semibold mb-4 text-slate-700 dark:text-slate-200">Add a new task</h2>
       <div className="flex flex-col sm:flex-row gap-3">
         <input
           type="text"
           placeholder="Task title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="flex-1 px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+          className="flex-1 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
         />
         <input
           type="text"
           placeholder="Description (optional)"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="flex-1 px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
+          className="flex-1 px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
         />
         <DatePicker
           selected={dueDate}
@@ -67,12 +69,12 @@ const TaskForm = ({ onAdd }) => {
           dateFormat="MMM d, yyyy"
           isClearable
           minDate={new Date()}
-          className="px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent w-full sm:w-44"
+          className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent w-full sm:w-44"
         />
       </div>
 
       <div className="flex items-center gap-2 mt-3">
-        <span className="text-sm text-slate-500 mr-1">Priority:</span>
+        <span className="text-sm text-slate-500 dark:text-slate-400 mr-1">Priority:</span>
         {priorityOptions.map((opt) => (
           <button
             key={opt.value}
@@ -81,7 +83,7 @@ const TaskForm = ({ onAdd }) => {
             className={`px-3 py-1 text-xs rounded-full border transition-colors ${
               priority === opt.value
                 ? opt.active
-                : "bg-white text-slate-600 border-slate-300 hover:border-slate-400"
+                : "bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500"
             }`}
           >
             {opt.label}
@@ -95,7 +97,7 @@ const TaskForm = ({ onAdd }) => {
           {submitting ? "Adding..." : "Add Task"}
         </button>
       </div>
-      {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
+      {error && <p className="text-red-500 dark:text-red-400 text-sm mt-3">{error}</p>}
     </div>
   );
 };

@@ -5,6 +5,7 @@ const baseURL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const API = axios.create({
   baseURL,
   headers: { "Content-Type": "application/json" },
+  timeout: 90000,
 });
 
 export const fetchTasks = async (priority) => {
@@ -25,5 +26,21 @@ export const updateTask = async (id, updates) => {
 
 export const deleteTask = async (id) => {
   const { data } = await API.delete(`/tasks/${id}`);
+  return data;
+};
+
+// Subtask API calls
+export const addSubtask = async (taskId, title) => {
+  const { data } = await API.post(`/tasks/${taskId}/subtasks`, { title });
+  return data;
+};
+
+export const toggleSubtask = async (taskId, subtaskId) => {
+  const { data } = await API.patch(`/tasks/${taskId}/subtasks/${subtaskId}`);
+  return data;
+};
+
+export const deleteSubtask = async (taskId, subtaskId) => {
+  const { data } = await API.delete(`/tasks/${taskId}/subtasks/${subtaskId}`);
   return data;
 };
